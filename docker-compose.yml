@@ -1,0 +1,38 @@
+# RAG service + Qdrant 關在同一個內部網路裡。
+# OpenClaw 跑在 host，透過對外只開的 8000 埠呼叫 rag-service。
+services:
+  qdrant:
+    image: qdrant/qdrant:latest
+    restart: unless-stopped
+    volumes:
+      - qdrant_storage:/qdrant/storage
+    networks:
+      - ragnet
+    # 不對 host 開埠：只有 rag-service 從內部網路連得到，做到隔離。
+
+  rag-service:
+    build: ./rag-service
+    restart: unless-stopped
+    env_file: .env
+    environment:
+      # compose 內部以服務名互連，覆蓋 .env 裡的對外值
+      QDRANT_URL: http://qdrant:6333
+    volumes:
+      # 放 PDF 的地方；唯讀掛載，容器改不到你的原始檔
+      - ./rag-service/data:/data:ro
+      # 解析快取（可寫）；解析慢，落地後 embed 可獨立重跑、調參數秒級重建
+      - ./rag-service/cache:/cache
+    ports:
+      # 只綁 127.0.0.1，外部網路碰不到，僅本機 OpenClaw 可呼叫
+      - "127.0.0.1:8000:8000"
+    depends_on:
+      - qdrant
+    networks:
+      - ragnet
+
+networks:
+  ragnet:
+    driver: bridge
+
+volumes:
+  qdrant_storage:

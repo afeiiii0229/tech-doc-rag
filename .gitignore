@@ -1,0 +1,27 @@
+# 機密
+.env
+
+# 來源 PDF 與索引資料（公開文件也別進 git，體積大）
+rag-service/data/*
+!rag-service/data/.gitkeep
+
+# Python
+__pycache__/
+*.pyc
+.venv/
+
+# Qdrant volume（由 docker 管理，不入庫）
+qdrant_storage/
+
+# 解析快取（可重生，不入庫）
+rag-service/cache/*
+!rag-service/cache/.gitkeep
+
+# 啟動腳本的執行期檔案（gateway log/pid）
+.run/
+
+# macOS
+.DS_Store
+
+# Claude Code 本機設定
+.claude/settings.local.json
